@@ -9,25 +9,34 @@ jobs:
     runs-on: macos-latest
 
     steps:
+      # Download the project from GitHub
       - uses: actions/checkout@v4
 
+      # Install Flutter
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
+      # Create the iOS folder
       - name: Create the iOS folder
         run: flutter create --platforms=ios --org com.student --project-name farmproject .
 
-      - run: flutter pub get
+      # Get project packages
+      - name: Get packages
+        run: flutter pub get
 
-      - run: flutter build ios --release --no-codesign
+      # Build the iPhone app without signing
+      - name: Build iOS
+        run: flutter build ios --release --no-codesign --verbose
 
+      # Create the IPA file
       - name: Make the ipa file
         run: |
           mkdir Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
           zip -r app.ipa Payload
 
+      # Upload the IPA file
       - uses: actions/upload-artifact@v4
         with:
           name: ios-app
